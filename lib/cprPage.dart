@@ -531,17 +531,22 @@ class _CPRReportState extends State<CPRReport> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color.fromARGB(255, 247, 229, 224),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Row(children: [
-                  Spacer(),
-                  Icon(Icons.copy, size: 15, color: Colors.red),
-                  SizedBox(width: 10),
-                  Text('Copy to Clipboard', style: TextStyle(fontSize: 11, color: Colors.red)),
-                  Spacer(),
+
+                child: const Column(children: [
+                  const Row(children: [
+                    Spacer(),
+                    Icon(Icons.copy, size: 15, color: Colors.red),
+                    SizedBox(width: 10),
+                    Text('Copy to Clipboard', style: TextStyle(fontSize: 11, color: Colors.red)),
+                    Spacer(),
+                  ]),
+                  // SizedBox(height: 1),
+                  Text('This information is very valuable for EMS', style: TextStyle(fontSize: 8, color: Colors.red))
                 ])
             ),
           ),
