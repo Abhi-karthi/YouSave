@@ -350,7 +350,8 @@ class _CPRPageState extends State<CPRPage> {
                       ),
                     ],
                   ),
-                  child: CPRInstructionText(currAge: currAge)),
+                  child: CustomDropdown(currAge: currAge),
+              )
             ),
           ),
 
@@ -431,6 +432,110 @@ class _CPRPageState extends State<CPRPage> {
     );
   }
 }
+
+
+// region MARK: CPR Instructions Dropdown
+class CustomDropdown extends StatefulWidget {
+  final String currAge;
+  const CustomDropdown({super.key, required this.currAge});
+
+  @override
+  State<CustomDropdown> createState() => _CustomDropdownState();
+}
+
+// SingleTickerProviderStateMixin is required for AnimationController
+class _CustomDropdownState extends State<CustomDropdown> with SingleTickerProviderStateMixin {
+  bool _isExpanded = false;
+  late AnimationController _controller;
+  late Animation<double> _expandAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    // 1. Initialize the AnimationController
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    // 2. Define the animation curve (ease-in-out makes it look natural)
+    _expandAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose(); // Always dispose controllers to prevent memory leaks
+    super.dispose();
+  }
+
+  void _toggleDropdown() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+      if (_isExpanded) {
+        _controller.forward(); // Expands the dropdown
+      } else {
+        _controller.reverse(); // Collapses the dropdown
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // The Dropdown Header / Button
+        GestureDetector(
+          onTap: _toggleDropdown,
+          child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'CPR Instructions',
+                  style: TextStyle(color: Colors.black, fontSize: 16),
+                ),
+                // Animate the arrow rotating when expanded
+                RotationTransition(
+                  turns: Tween(begin: 0.0, end: 0.5).animate(_expandAnimation),
+                  child: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                ),
+              ],
+          ),
+        ),
+
+        // The Dropdown Content (Animated via SizeTransition)
+        SizeTransition(
+          sizeFactor: _expandAnimation,
+          axisAlignment: -1.0, // Aligns the animation from the top down
+          child: Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.grey.shade400),
+            ),
+            child: CPRInstructionText(currAge: widget.currAge)
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDropdownItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 16),
+      ),
+    );
+  }
+}
+// endregion
 
 // region MARK: CPR Report
 class CPRReport extends StatefulWidget {
