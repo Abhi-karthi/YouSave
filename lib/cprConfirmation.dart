@@ -31,9 +31,9 @@ class CPRConfirmationPage extends StatelessWidget {
             ),
             const Spacer(flex: 4),
             Call911(appState: appState),
-            const SizedBox(height: 20), // Keeps the two buttons locked near each other
+            const Spacer(flex: 2), // Keeps the two buttons locked near each other
             StartCPR(appState: appState),
-            const SizedBox(height: 20),
+            const Spacer(flex: 2),
             CPRInstruction(),
             const Spacer(flex: 5),
           ],

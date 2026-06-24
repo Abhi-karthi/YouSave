@@ -912,6 +912,7 @@ class RescueBreathsMenu extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Spacer(flex: 1),
           Text("Round ${roundNotifier.value - 1} Complete",
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -922,7 +923,7 @@ class RescueBreathsMenu extends StatelessWidget {
           const Text("30 compressions given. Now provide 2 breaths.",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: Colors.white)),
-          const SizedBox(height: 20),
+          const Spacer(flex: 2),
           SizedBox(
               width: 383,
               child: ElevatedButton(
@@ -945,7 +946,7 @@ class RescueBreathsMenu extends StatelessWidget {
                       textAlign: TextAlign.center,
                     ),
                   ))),
-          const SizedBox(height: 12),
+          const Spacer(flex: 1),
           SizedBox(
               width: 383,
               child: ElevatedButton(
@@ -962,7 +963,7 @@ class RescueBreathsMenu extends StatelessWidget {
                     child: Text("Show Instructions",
                         style: TextStyle(color: Colors.white)),
                   ))),
-          const SizedBox(height: 12),
+          const Spacer(flex: 1),
           SizedBox(
               width: 383,
               child: ElevatedButton(
@@ -978,8 +979,12 @@ class RescueBreathsMenu extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: 5),
                     child: Text("Continue Hands-Only CPR",
                         style: TextStyle(color: Colors.white)),
-                  )))
-        ]));
+                  ))
+          ),
+          const Spacer(flex: 4),
+        ])
+    );
+
   }
 }
 // endregion
@@ -999,7 +1004,7 @@ class StopCPR extends StatefulWidget {
   State<StopCPR> createState() => _StopCPRState();
 }
 
-class _StopCPRState extends State<StopCPR> {
+class _StopCPRState extends State<StopCPR> {  // stop cpr checklist
   bool personRegainedConsciousness = false;
   bool EMSArrivedAndTookOver = false;
   bool AEDInUseSwitchedCare = false;
