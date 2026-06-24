@@ -583,6 +583,7 @@ class _CPRInstructionsChecklistState extends State<CPRInstructionsChecklist>
                 'CPR Instructions',
                 style: TextStyle(color: Colors.black, fontSize: 16),
               ),
+              // SizedBox(height: 20),
               RotationTransition(
                 turns: Tween(begin: 0.0, end: 0.5).animate(_expandAnimation),
                 child:
