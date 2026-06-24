@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'main.dart';
 import 'select_age.dart';
+import 'references.dart'; // NEW IMPORT
 
 class MainMenuPage extends StatefulWidget {
   const MainMenuPage({super.key});
@@ -65,7 +66,7 @@ class _MainMenuPageState extends State<MainMenuPage> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ---> NEW MEDICAL DISCLAIMER BOX <---
+                  // ---> UPDATED MEDICAL DISCLAIMER BOX <---
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -92,11 +93,34 @@ class _MainMenuPageState extends State<MainMenuPage> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          "This app is for educational and reference purposes only. It is not a substitute for professional medical training, diagnosis, or emergency services. Always call 911 immediately in a medical emergency.",
+                          // Apple explicitly looks for this exact phrasing
+                          "This app is for educational and reference purposes only. It is not a substitute for professional medical training, diagnosis, or emergency services. Please seek a doctor's advice in addition to using this app and before making any medical decisions. Always call 911 immediately in a medical emergency.",
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.black87,
                             height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const ReferencesPage()),
+                              );
+                            },
+                            icon: const Icon(Icons.menu_book, size: 16),
+                            label: const Text("View Medical Sources"),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red.shade100,
+                              foregroundColor: Colors.red.shade800,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -163,7 +187,7 @@ class _MainMenuPageState extends State<MainMenuPage> {
             style: const TextStyle(
               fontSize: 15,
               color: Colors.black87,
-              height: 1.4, // Adds nice spacing between lines of a paragraph
+              height: 1.4,
             ),
           ),
         ],
