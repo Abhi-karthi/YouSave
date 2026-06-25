@@ -94,7 +94,7 @@ class _MainMenuPageState extends State<MainMenuPage> {
                         const SizedBox(height: 8),
                         const Text(
                           // Apple explicitly looks for this exact phrasing
-                          "This app is for educational and reference purposes only. It is not a substitute for professional medical training, diagnosis, or emergency services. Please seek a doctor's advice in addition to using this app and before making any medical decisions. Always call 911 immediately in a medical emergency.",
+                          "This app is for educational and reference purposes only. It is not a substitute for professional medical training, diagnosis, or emergency services. Only individuals with proper CPR training may use this app in emergency situations. Please seek a doctor's advice in addition to using this app and before making any medical decisions. Always call 911 immediately in a medical emergency.",
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.black87,
