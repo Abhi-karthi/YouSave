@@ -1,7 +1,8 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // Add this import
+import 'package:url_launcher/url_launcher.dart';
 
 import 'main.dart';
 import 'select_age.dart';
@@ -18,10 +19,146 @@ class _MyHomePageState extends State<MyHomePage> {
   bool _isPressed = false;
 
   @override
+  void initState() {
+    super.initState();
+    // We use addPostFrameCallback to ensure the screen is fully built
+    // before we try to show a dialog on it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkFirstTimeOpen();
+    });
+  }
+
+  Future<void> _launchUrl(String urlString) async {
+    final Uri url = Uri.parse(urlString);
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      debugPrint('Could not launch $url');
+    }
+  }
+
+  Future<void> _checkFirstTimeOpen() async {
+    // Get the shared preferences instance
+    final prefs = await SharedPreferences.getInstance();
+
+    // Check if our custom key exists. If it doesn't (returns null), default to false.
+    bool hasSeenPopup = prefs.getBool('has_seen_welcome_popup') ?? false;
+    hasSeenPopup = false;
+
+    if (!hasSeenPopup) {
+      // If they haven't seen it, show the popup
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false, // Optional: forces user to tap the button to close
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              contentPadding: const EdgeInsets.only(left: 20, right: 20, top: 24, bottom: 8),
+              actionsPadding: const EdgeInsets.only(right: 16, bottom: 12, top: 0),
+              // title: const Text('Welcome to YouSave'),
+              content: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.red.shade200),
+                ),
+                child: SingleChildScrollView(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: Colors.red.shade700, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          "MEDICAL DISCLAIMER",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red.shade700,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      // Apple explicitly looks for this exact phrasing
+                      "This app is for educational and reference purposes only. It is not a substitute for professional medical training, diagnosis, or emergency services. Only individuals with proper CPR training may use this app in emergency situations. Please seek a doctor's advice in addition to using this app and before making any medical decisions. Always call 911 immediately in a medical emergency.",
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.black87,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      "References & Guidelines",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFE53935),
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      "The instructions, compression depths, pacing, and age definitions in this application are derived directly from the official Basic Life Support (BLS) guidelines published by recognized medical authorities.",
+                      style: TextStyle(fontSize: 13, color: Colors.black87, height: 1.4),
+                    ),
+                    const SizedBox(height: 24),
+
+                    _buildSourceCard(
+                      title: "American Heart Association (AHA)",
+                      description: "2020 American Heart Association Guidelines for CPR and Emergency Cardiovascular Care.",
+                      url: "https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines",
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    _buildSourceCard(
+                      title: "American Academy of Pediatrics (AAP)",
+                      description: "Pediatric Basic Life Support and Cardiopulmonary Resuscitation Guidelines.",
+                      url: "https://www.aap.org/en/patient-care/pediatric-education-for-prehospital-professionals/pepp-guidelines/",
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    _buildSourceCard(
+                      title: "National Institutes of Health (NIH) / StatPearls",
+                      description: "Advanced Cardiac Life Support Clinical Guidelines and Mechanics.",
+                      url: "https://www.ncbi.nlm.nih.gov/books/NBK613285/",
+                    ),
+                  ],
+                ),
+              ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(); // Close the dialog
+                  },
+                  child: const Text(
+                    'I Understand',
+                    style: TextStyle(color: Color(0xFFE53935), fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      }
+
+      // Save that they have now seen the popup so it never shows again
+      await prefs.setBool('has_seen_welcome_popup', true);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     var appState = context.watch<MyAppState>();
 
     return Scaffold(
+      // ... the rest of your build method remains exactly the same ...
       body: SafeArea(
         child: Center(
           child: Column(
@@ -149,4 +286,68 @@ class ECGLinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CustomPainter oldDelegate) => false;
+}
+
+Widget _buildSourceCard({required String title, required String description, required String url}) {
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Colors.grey.shade300),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.03),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        // 👇 Here is the fix: Properly parsing the string into a Uri
+        onTap: () async {
+          final Uri parsedUrl = Uri.parse(url);
+          if (!await launchUrl(parsedUrl, mode: LaunchMode.externalApplication)) {
+            debugPrint('Could not launch $url');
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.local_hospital, color: Color(0xFFE53935), size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.open_in_new, color: Colors.blue, size: 18),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                description,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black87,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
