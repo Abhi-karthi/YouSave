@@ -327,28 +327,7 @@ class _CPRPageState extends State<CPRPage> {
 
           SizedBox(height: MediaQuery.of(context).size.height * 0.02),
 
-          Center(
-            child: RepaintBoundary(
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.8,
-                padding: const EdgeInsets.all(20),
-                margin: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: CPRInstructionsChecklist(currAge: currAge),
-              ),
-            ),
-          ),
+          CPRInstructionsChecklist(currAge: currAge),
 
           Center(
             child: RepaintBoundary(
@@ -571,41 +550,64 @@ class _CPRInstructionsChecklistState extends State<CPRInstructionsChecklist>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: _toggleDropdown,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'CPR Instructions',
-                style: TextStyle(color: Colors.black, fontSize: 16),
-              ),
-              // SizedBox(height: 20),
-              RotationTransition(
-                turns: Tween(begin: 0.0, end: 0.5).animate(_expandAnimation),
-                child:
-                const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+    return Center(
+        child: Container(
+          // Move the width, margin, and unified decoration to the parent container
+          width: MediaQuery.of(context).size.width * 0.8,
+          margin: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 2,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
-        ),
-        SizeTransition(
-          sizeFactor: _expandAnimation,
-          axisAlignment: -1.0,
-          child: Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade400),
+          // The Column now sits inside the decorated container
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min, // Keep the column height tight to its children
+            children: [
+              // HEADER
+              GestureDetector(
+                onTap: _toggleDropdown,
+                behavior: HitTestBehavior.opaque, // Ensures the entire row is clickable
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'CPR Instructions',
+                        style: TextStyle(color: Colors.black, fontSize: 16),
+                      ),
+                      RotationTransition(
+                        turns: Tween(begin: 0.0, end: 0.5).animate(_expandAnimation),
+                        child: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: CPRInstructionText(currAge: widget.currAge)),
-        ),
-      ],
+
+              // EXPANDABLE CONTENT
+              SizeTransition(
+                sizeFactor: _expandAnimation,
+                axisAlignment: -1.0,
+                child: Padding(
+                  // Replaced the Container with Padding.
+                  // Removed the separate background, border, and top margin.
+                  padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+                  child: CPRInstructionText(currAge: widget.currAge),
+                ),
+              ),
+            ],
+          ),
+        )
     );
   }
 }
@@ -1259,11 +1261,6 @@ class CPRInstructionText extends StatelessWidget {
     }
     return Column(
       children: [
-        Text(
-          'How to perform CPR - $currAge',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 20),
         Row(children: [
           const Icon(Icons.verified, color: Colors.red, size: 20.0),
           const SizedBox(width: 10),
